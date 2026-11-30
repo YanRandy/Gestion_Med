@@ -5,7 +5,10 @@ import com.hopital.entity.User;
 import com.hopital.repository.PatientRepository;
 import com.hopital.validation.PatientValidation;
 import com.hopital.validation.UserValidation;
+// import com.hopital.validation.CinUnique; // vérificateur RValidation, pas utilisé pour le moment
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import randy.framework.validation.RValidationException;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +32,11 @@ public class PatientService {
     public Patient create(Patient patient) {
         patientValidation.verifierCreation(patient);
         patient.setIdUser(null);
-        return patientRepository.save(patient);
+        try {
+            return patientRepository.save(patient);
+        } catch (DuplicateKeyException e) {
+            throw doublon(e);
+        }
     }
 
     /** Modifie la fiche ; l'accès patient (idUser) n'est pas touché. */
@@ -37,8 +44,21 @@ public class PatientService {
         patientValidation.verifierModification(patient);
         Patient existing = patientRepository.findById(patient.getId()).orElseThrow();
         patient.setIdUser(existing.getIdUser());
-        patientRepository.update(patient);
+        try {
+            patientRepository.update(patient);
+        } catch (DuplicateKeyException e) {
+            throw doublon(e);
+        }
         return patientRepository.findById(patient.getId()).orElse(patient);
+    }
+
+    /** Même CIN enregistrée entre la vérification et l'écriture : la contrainte UNIQUE refuse → 422 au lieu de 500. */
+    private static RuntimeException doublon(DuplicateKeyException e) {
+        if (!String.valueOf(e.getMessage()).contains("num_cin")) {
+            return e;
+        }
+        // return new RValidationException("numCin", "unique", CinUnique.MESSAGE);
+        return new RValidationException("numCin", "unique", "Ce numéro de CIN est déjà enregistré.");
     }
 
     /** Supprime la fiche et, s'il existe, le compte d'accès du patient. */

@@ -19,6 +19,12 @@ public class PatientController {
         return "patients";
     }
 
+    /** Page de détail : la fiche est chargée par patient-detail.js (/api/patients/detail). */
+    @RUrlMapping(value = "/patients/detail", method = "GET")
+    public String detailPage(Integer id) {
+        return "patient-detail";
+    }
+
     @RRestApi
     @RUrlMapping(value = "/api/patients", method = "GET")
     public RApiResponse list(String nom, ApplicationContext ctx) {

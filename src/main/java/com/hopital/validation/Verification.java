@@ -21,6 +21,8 @@ public class Verification {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Pattern TELEPHONE = Pattern.compile("^\\+?[0-9 .-]{7,20}$");
 
+    private static final Pattern TELEPHONE_MALGACHE = Pattern.compile("^(\\+261|0)3[2348]\\d{7}$");
+
     private final List<String> erreurs = new ArrayList<>();
 
     /** Ajoute le message si la condition est vraie. */
@@ -51,9 +53,16 @@ public class Verification {
                 champ + " n'est pas une adresse email valide.");
     }
 
+    /** Format souple (tous pays). Pas utilisé pour le moment : voir telephoneMalgache. */
     public Verification telephone(String valeur, String champ) {
         return si(valeur != null && !TELEPHONE.matcher(valeur.trim()).matches(),
                 champ + " n'est pas un numéro valide (chiffres, espaces, + au début).");
+    }
+
+    /** Mobile malgache seulement : 03X XX XXX XX ou +261 3X XX XXX XX (espaces ignorés), comme @RTelephone. */
+    public Verification telephoneMalgache(String valeur, String champ) {
+        return si(valeur != null && !TELEPHONE_MALGACHE.matcher(valeur.replace(" ", "")).matches(),
+                champ + " n'est pas un numéro de mobile malgache valide (ex. 034 12 345 67).");
     }
 
     /** La date ne doit pas être dans le futur. */

@@ -89,11 +89,13 @@ public class PatientValidation {
                         "La nationalité choisie n'existe pas.")
                 // Coordonnées
                 .longueurMax(p.getAdresse(), 255, "L'adresse")
-                .telephone(p.getTelephone(), "Le téléphone")
+                .telephoneMalgache(p.getTelephone(), "Le téléphone")
+                .longueurMax(p.getTelephone(), 20, "Le téléphone")
                 .email(p.getEmail(), "L'email")
                 .longueurMax(p.getEmail(), 100, "L'email")
                 .longueurMax(p.getContactUrgenceNom(), 150, "Le contact d'urgence")
-                .telephone(p.getContactUrgenceTel(), "Le téléphone du contact d'urgence")
+                .telephoneMalgache(p.getContactUrgenceTel(), "Le téléphone du contact d'urgence")
+                .longueurMax(p.getContactUrgenceTel(), 20, "Le téléphone du contact d'urgence")
                 // Pièce d'identité
                 .longueurMax(p.getNumCin(), 20, "Le numéro de CIN")
                 .pasDansLeFutur(p.getDateDelivranceCin(), "La date de délivrance de la CIN")

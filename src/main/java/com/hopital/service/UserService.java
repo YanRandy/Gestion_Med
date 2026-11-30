@@ -5,9 +5,12 @@ import com.hopital.entity.User;
 import com.hopital.repository.RoleRepository;
 import com.hopital.repository.UserRepository;
 import com.hopital.validation.UserValidation;
+// import com.hopital.validation.EmailLibre; // vérificateur RValidation, pas utilisé pour le moment
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import randy.framework.validation.RValidationException;
 
 import java.util.Optional;
 
@@ -45,7 +48,13 @@ public class UserService {
         user.setEmail(email.trim());
         user.setPassword(passwordEncoder.encode(password));
         user.setIdRole(role.getId());
-        return userRepository.save(user);
+        try {
+            return userRepository.save(user);
+        } catch (DuplicateKeyException e) {
+            // pris entre la vérification et l'écriture : 422 au lieu de 500
+            // throw new RValidationException("email", "unique", EmailLibre.MESSAGE);
+            throw new RValidationException("email", "unique", "Cette adresse email est déjà utilisée.");
+        }
     }
 
     public Optional<User> findById(int id) {
