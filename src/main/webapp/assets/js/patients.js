@@ -27,6 +27,17 @@
         box.classList.remove("visible");
     }
 
+    // Réponse refusée : chaque erreur sous son champ, le reste dans l'alerte du haut
+    function showErrors(form, data, fallback) {
+        var alert = form.querySelector(".alert");
+        if (!data.erreurs) {
+            showAlert(alert, data.message || fallback);
+            return;
+        }
+        var rest = App.showFieldErrors(form, data.erreurs);
+        showAlert(alert, rest.length ? rest.join(" ") : "Corrigez les champs signalés.");
+    }
+
     function setBusy(button, busy, busyLabel) {
         if (!button.dataset.label) button.dataset.label = button.textContent;
         button.disabled = busy;
@@ -99,6 +110,9 @@
             document.getElementById("access-done").hidden = !hasAccess;
             accessForm.reset();
             accessForm.email.value = current.email || "";
+            document.getElementById("open-page").href =
+                (document.body.getAttribute("data-context") || "") + "/patients/detail?id=" + current.id;
+            App.clearFieldErrors(accessForm);
             hideAlert(accessForm.querySelector(".alert"));
 
             if (!detailDialog.open) detailDialog.showModal();
@@ -110,6 +124,7 @@
         var error = accessForm.querySelector(".alert");
         var submit = accessForm.querySelector('button[type="submit"]');
         hideAlert(error);
+        App.clearFieldErrors(accessForm);
 
         if (!accessForm.email.value.trim() || !accessForm.password.value) {
             showAlert(error, "Renseignez l'email et le mot de passe du patient.");
@@ -123,7 +138,7 @@
         }).then(function (data) {
             setBusy(submit, false);
             if (!data.success) {
-                showAlert(error, data.message || "L'accès n'a pas pu être créé.");
+                showErrors(accessForm, data, "L'accès n'a pas pu être créé.");
                 return;
             }
             openDetail(current.id, "Accès créé : " + data.user.email + ". Remettez le mot de passe au patient.");
@@ -144,6 +159,7 @@
         editing = Boolean(patient);
         hideAlert(pageSuccess);
         createForm.reset();
+        App.clearFieldErrors(createForm);
         hideAlert(createForm.querySelector(".alert"));
         document.getElementById("create-title").textContent = editing ? "Modifier la fiche" : "Nouveau patient";
         var submit = createForm.querySelector('button[type="submit"]');
@@ -178,6 +194,7 @@
         var error = createForm.querySelector(".alert");
         var submit = createForm.querySelector('button[type="submit"]');
         hideAlert(error);
+        App.clearFieldErrors(createForm);
 
         var missing = [];
         if (!createForm.nom.value.trim()) missing.push("le nom");
@@ -199,8 +216,8 @@
         App.api(editing ? "/api/patients/modifier" : "/api/patients", params).then(function (data) {
             setBusy(submit, false);
             if (!data.success) {
-                showAlert(error, data.message || "La fiche n'a pas pu être enregistrée.");
-                createForm.querySelector(".dialog-body").scrollTop = 0;
+                showErrors(createForm, data, "La fiche n'a pas pu être enregistrée.");
+                if (!createForm.querySelector(".field-error")) createForm.querySelector(".dialog-body").scrollTop = 0;
                 return;
             }
             createDialog.close();

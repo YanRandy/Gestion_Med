@@ -110,6 +110,44 @@ window.App = (function () {
             "</div>";
     }
 
+    // Erreurs par champ d'un formulaire (réponse 422 : erreurs = { nom: [...], _global: [...] }).
+    // Chaque message va sous son input ; renvoie ceux qui n'ont pas d'input, pour l'alerte du haut.
+    function showFieldErrors(form, erreurs) {
+        clearFieldErrors(form);
+        var rest = [];
+        var first = null;
+        Object.keys(erreurs || {}).forEach(function (name) {
+            var control = form.elements.namedItem(name);
+            if (control && !control.tagName) control = control[0]; // boutons radio
+            var field = control && control.closest(".field");
+            if (!field) {
+                rest = rest.concat(erreurs[name]);
+                return;
+            }
+            var message = document.createElement("p");
+            message.className = "field-error";
+            message.id = form.id + "-" + name + "-error";
+            message.textContent = erreurs[name].join(" ");
+            field.appendChild(message);
+            field.querySelectorAll("[name]").forEach(function (input) {
+                input.setAttribute("aria-invalid", "true");
+                input.setAttribute("aria-describedby", message.id);
+            });
+            // le premier dans l'ordre de la page, pas dans celui de la réponse
+            if (!first || (control.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING)) first = control;
+        });
+        if (first) first.focus();
+        return rest;
+    }
+
+    function clearFieldErrors(form) {
+        form.querySelectorAll(".field-error").forEach(function (message) { message.remove(); });
+        form.querySelectorAll("[aria-invalid]").forEach(function (input) {
+            input.removeAttribute("aria-invalid");
+            input.removeAttribute("aria-describedby");
+        });
+    }
+
     // Bouton "Se déconnecter" de l'en-tête
     document.querySelectorAll("[data-logout]").forEach(function (button) {
         button.addEventListener("click", function () {
@@ -125,6 +163,8 @@ window.App = (function () {
         escape: escape,
         formatDate: formatDate,
         loadReferences: loadReferences,
-        renderRecord: renderRecord
+        renderRecord: renderRecord,
+        showFieldErrors: showFieldErrors,
+        clearFieldErrors: clearFieldErrors
     };
 })();

@@ -81,6 +81,7 @@
     </div>
     <div class="dialog-footer">
         <button type="button" class="btn btn-ghost-danger" id="open-delete">Supprimer le patient</button>
+        <a class="btn btn-secondary" id="open-page" href="#">Page du patient</a>
         <button type="button" class="btn btn-primary" id="open-edit">Modifier la fiche</button>
     </div>
 </dialog>

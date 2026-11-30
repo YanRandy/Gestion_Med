@@ -175,6 +175,16 @@ h3 {
 
 .btn-ghost-danger:hover { background: var(--danger-bg); }
 
+/* Erreur sous un champ (App.showFieldErrors) */
+
+.field-error {
+    margin: 0.35rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--danger);
+}
+
+.input[aria-invalid="true"] { border-color: var(--danger); }
+
 /* Messages */
 
 .alert {

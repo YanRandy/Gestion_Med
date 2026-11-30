@@ -26,5 +26,5 @@
     color: var(--muted);
 }
 
-/* Supprimer à gauche, Modifier à droite */
-#detail-dialog .dialog-footer { justify-content: space-between; }
+/* Supprimer à gauche, page au milieu, Modifier à droite (à la ligne au téléphone) */
+#detail-dialog .dialog-footer { flex-wrap: wrap; justify-content: space-between; }

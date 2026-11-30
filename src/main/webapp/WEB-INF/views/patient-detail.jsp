@@ -1,0 +1,42 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <title>Fiche patient · Gestion Med</title>
+    <%@ include file="fragments/head.jspf" %>
+</head>
+<% pageContext.setAttribute("activeNav", "patients"); %>
+<body class="app" data-context="${pageContext.request.contextPath}">
+<%@ include file="fragments/header.jspf" %>
+
+<main class="app-page">
+    <div class="container">
+        <div class="page-head">
+            <h1 id="title">Fiche patient</h1>
+            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/patients">Retour à la liste</a>
+        </div>
+
+        <%-- "erreurs" est rempli par @RValidation(vueErreur = "patient-detail") --%>
+        <c:choose>
+            <c:when test="${not empty erreurs}">
+                <div class="alert alert-error visible" role="alert">
+                    <c:forEach var="champ" items="${erreurs}">
+                        <c:forEach var="message" items="${champ.value}"><c:out value="${message}" /> </c:forEach>
+                    </c:forEach>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <div class="alert alert-error" id="error" role="alert"></div>
+                <div class="surface surface-pad" id="record" data-id="<c:out value='${param.id}' />" aria-live="polite">
+                    <p class="muted">Chargement de la fiche…</p>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</main>
+
+<%@ include file="fragments/footer.jspf" %>
+<script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/patient-detail.js"></script>
+</body>
+</html>
