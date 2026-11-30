@@ -17,6 +17,15 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <!-- Dépôt Maven local, versionné : un clone compile sans le dépôt Framework.
+         ~/.m2 passe avant s'il contient déjà le framework. -->
+    <repositories>
+        <repository>
+            <id>framework-local</id>
+            <url>file://${project.basedir}/depot-local</url>
+        </repository>
+    </repositories>
+
     <dependencies>
         <!-- Randy Framework : lu depuis ~/.m2 (faire "mvn install" dans GitHub/Framework pour le mettre à jour) -->
         <dependency>
