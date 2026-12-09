@@ -16,6 +16,8 @@
             <h1 id="title">Fiche patient</h1>
             <div class="page-actions">
                 <button type="button" class="btn btn-primary" id="open-qrcode" hidden>QR code</button>
+                <a class="btn btn-primary" id="nouvelle-consultation"
+                   href="${pageContext.request.contextPath}/consultations/nouvelle?idPatient=<c:out value='${param.id}'/>">Nouvelle consultation</a>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/patients">Retour à la liste</a>
             </div>
         </div>
