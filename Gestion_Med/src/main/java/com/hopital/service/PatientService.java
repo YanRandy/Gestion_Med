@@ -20,13 +20,16 @@ public class PatientService {
     private final UserService userService;
     private final PatientValidation patientValidation;
     private final UserValidation userValidation;
+    private final QrCodeService qrCodeService;
 
     public PatientService(PatientRepository patientRepository, UserService userService,
-                          PatientValidation patientValidation, UserValidation userValidation) {
+                          PatientValidation patientValidation, UserValidation userValidation,
+                          QrCodeService qrCodeService) {
         this.patientRepository = patientRepository;
         this.userService = userService;
         this.patientValidation = patientValidation;
         this.userValidation = userValidation;
+        this.qrCodeService = qrCodeService;
     }
 
     public Patient create(Patient patient) {
@@ -61,7 +64,7 @@ public class PatientService {
         return new RValidationException("numCin", "unique", "Ce numéro de CIN est déjà enregistré.");
     }
 
-    /** Supprime la fiche et, s'il existe, le compte d'accès du patient. */
+    /** Supprime la fiche, le compte d'accès du patient s'il existe, puis son QR code. */
     public void delete(Integer id) {
         patientValidation.verifierSuppression(id);
         Patient patient = patientRepository.findById(id).orElseThrow();
@@ -69,6 +72,7 @@ public class PatientService {
         if (patient.getIdUser() != null) {
             userService.delete(patient.getIdUser());
         }
+        qrCodeService.supprimer(id); // en dernier : seulement si la base a accepté
     }
 
     public List<Patient> findAll() {

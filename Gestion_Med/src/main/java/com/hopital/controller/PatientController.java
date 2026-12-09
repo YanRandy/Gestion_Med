@@ -1,17 +1,23 @@
 package com.hopital.controller;
 
+import java.nio.file.Path;
+
+import org.springframework.context.ApplicationContext;
+
 import com.hopital.entity.Patient;
 import com.hopital.entity.User;
 import com.hopital.service.PatientService;
-import org.springframework.context.ApplicationContext;
+import com.hopital.service.QrCodeService;
+
 import randy.framework.annotation.RAuthenticated;
 import randy.framework.annotation.RController;
 import randy.framework.annotation.RRestApi;
 import randy.framework.annotation.RUrlMapping;
 import randy.framework.model.RApiResponse;
+import randy.framework.validation.RValidationException;
 
 @RController
-@RAuthenticated(roles = {"MEDECIN"})
+@RAuthenticated(roles = { "MEDECIN" })
 public class PatientController {
 
     @RUrlMapping(value = "/patients", method = "GET")
@@ -19,10 +25,22 @@ public class PatientController {
         return "patients";
     }
 
-    /** Page de détail : la fiche est chargée par patient-detail.js (/api/patients/detail). */
+    /**
+     * Page de détail : la fiche est chargée par patient-detail.js
+     * (/api/patients/detail).
+     */
     @RUrlMapping(value = "/patients/detail", method = "GET")
     public String detailPage(Integer id) {
         return "patient-detail";
+    }
+
+    /** Image du QR code (404 si QRCodeGen ne l'a pas encore créée). */
+    @RUrlMapping(value = "/patients/qrcode", method = "GET")
+    public Path qrcode(Integer id, ApplicationContext ctx) {
+        if (id == null) {
+            throw new RValidationException("id", "obligatoire", "Paramètre id manquant.");
+        }
+        return ctx.getBean(QrCodeService.class).image(id);
     }
 
     @RRestApi

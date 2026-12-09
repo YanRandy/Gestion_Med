@@ -1,0 +1,18 @@
+/* Page /patients/detail : uniquement ce qui est propre à cette page. */
+
+/* Boutons « QR code » et « Retour à la liste » côte à côte */
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Fenêtre du QR code : l'image (ou le message) au centre */
+.qrcode {
+    display: flex;
+    justify-content: center;
+}
+
+.qrcode img { display: block; }
+
+.qrcode p { margin: 0; }

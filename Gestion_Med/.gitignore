@@ -4,6 +4,7 @@ target/
 .idea/
 *.iml
 src/main/resources/db.properties
+src/main/resources/api.properties
 .github/modernize/
 modeles/*
 sql/donnees_test.sql

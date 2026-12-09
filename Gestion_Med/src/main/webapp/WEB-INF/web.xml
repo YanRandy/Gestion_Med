@@ -41,6 +41,18 @@
         <param-value>/login</param-value>
     </context-param>
 
+    <!-- @RApiKey : fichier (ignoré par git) qui contient la clé des programmes -->
+    <context-param>
+        <param-name>apiKeyFile</param-name>
+        <param-value>/WEB-INF/classes/api.properties</param-value>
+    </context-param>
+
+    <!-- Dossier des patients dans le cdr (le même que "dossier" dans QRCodeGen/config.ini) -->
+    <context-param>
+        <param-name>dossierPatients</param-name>
+        <param-value>/usr/local/cdr/patient</param-value>
+    </context-param>
+
     <!-- 1. Spring crée ses beans (doit être avant RInitListener) -->
     <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>

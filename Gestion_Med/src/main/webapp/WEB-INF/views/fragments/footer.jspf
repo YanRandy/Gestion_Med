@@ -2,6 +2,17 @@
 <%-- Pied de page commun. --%>
 <footer class="site-footer">
     <div class="container">
+        <%-- QR code du patient (ouvert par le bouton « QR code ») --%>
+        <dialog class="dialog dialog-sm" id="qrcode-dialog" aria-labelledby="qrcode-title">
+            <div class="dialog-header">
+                <h2 id="qrcode-title">QR code</h2>
+                <button type="button" class="dialog-close" data-close aria-label="Fermer">&times;</button>
+            </div>
+            <div class="dialog-body qrcode" id="qrcode-body"></div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-secondary" data-close>Fermer</button>
+            </div>
+        </dialog>
         <%@ include file="logo.jspf" %>
         <p>Gestion des dossiers patients de l'hôpital.</p>
     </div>

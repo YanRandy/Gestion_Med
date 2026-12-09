@@ -4,6 +4,7 @@
 <head>
     <title>Fiche patient · Gestion Med</title>
     <%@ include file="fragments/head.jspf" %>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/pages/patient-detail.css"/>
 </head>
 <% pageContext.setAttribute("activeNav", "patients"); %>
 <body class="app" data-context="${pageContext.request.contextPath}">
@@ -13,7 +14,10 @@
     <div class="container">
         <div class="page-head">
             <h1 id="title">Fiche patient</h1>
-            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/patients">Retour à la liste</a>
+            <div class="page-actions">
+                <button type="button" class="btn btn-primary" id="open-qrcode" hidden>QR code</button>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/patients">Retour à la liste</a>
+            </div>
         </div>
 
         <%-- "erreurs" est rempli par @RValidation(vueErreur = "patient-detail") --%>
@@ -34,6 +38,18 @@
         </c:choose>
     </div>
 </main>
+
+<%-- QR code du patient (ouvert par le bouton « QR code ») --%>
+<dialog class="dialog dialog-sm" id="qrcode-dialog" aria-labelledby="qrcode-title">
+    <div class="dialog-header">
+        <h2 id="qrcode-title">QR code</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Fermer">&times;</button>
+    </div>
+    <div class="dialog-body qrcode" id="qrcode-body"></div>
+    <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close>Fermer</button>
+    </div>
+</dialog>
 
 <%@ include file="fragments/footer.jspf" %>
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
