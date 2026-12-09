@@ -10,8 +10,8 @@ import randy.framework.annotation.RUrlMapping;
 import randy.framework.model.RApiResponse;
 
 /**
- * Routes du programme QRCodeGen (C++). Elles ne renvoient que des ids :
- * un QR n'a besoin de rien d'autre, les données médicales ne sortent pas.
+ * Routes du programme QRCodeGen (C++). Elles ne renvoient que des ids et le code d'accès
+ * à mettre dans le lien du QR : les données médicales ne sortent pas.
  */
 @RController
 @RApiKey
@@ -29,8 +29,8 @@ public class QrCodeController {
         if (id == null) {
             return RApiResponse.error("Paramètre id manquant.");
         }
-        return ctx.getBean(PatientService.class).findById(id)
-                .map(p -> RApiResponse.ok("id", p.getId()))
+        return ctx.getBean(PatientService.class).findCodeAcces(id)
+                .map(code -> RApiResponse.ok("id", id).with("code", code.toString()))
                 .orElseGet(() -> RApiResponse.error(404, "Patient introuvable."));
     }
 }
