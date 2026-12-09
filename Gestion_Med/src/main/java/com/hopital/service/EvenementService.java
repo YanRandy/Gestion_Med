@@ -12,10 +12,10 @@ import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 
 public class EvenementService {
-    public static final String exchange = "hopital"; // entree
-    public static final String dlx = "hopital.dlx"; // dead letter exchange, messages refusés
-    public static final String queue_qrcode = "qrcode.patients"; // entree message qrcode
-    public static final String queue_qrcode_er = "qrcode.erreurs"; // boites a messages erreurs
+    public static final String EXCHANGE = "hopital"; // entree
+    public static final String DLX = "hopital.dlx"; // dead letter exchange, messages refusés
+    public static final String QUEUE_QRCODE = "qrcode.patients"; // entree message qrcode
+    public static final String QUEUE_QRCODE_ER = "qrcode.erreurs"; // boites a messages erreurs
 
     private final ConnectionFactory factory = new ConnectionFactory();
     private Connection con; // au premier envoie
@@ -39,7 +39,7 @@ public class EvenementService {
                     .contentType("application/json")
                     .deliveryMode(2) // persistant
                     .build();
-            ch.basicPublish(exchange, cle, props, json.getBytes(StandardCharsets.UTF_8));
+            ch.basicPublish(EXCHANGE, cle, props, json.getBytes(StandardCharsets.UTF_8));
             ch.waitForConfirmsOrDie(5000);
         } catch (Exception e) {
             System.err.println("[RABBITMQ] " + cle + " " + json + " non envoyé : " + e);
@@ -56,14 +56,14 @@ public class EvenementService {
 
     private void declarer() throws Exception {
         try (Channel ch = con.createChannel()) {
-            ch.exchangeDeclare(exchange, BuiltinExchangeType.TOPIC, true);
-            ch.exchangeDeclare(dlx, BuiltinExchangeType.FANOUT, true);
+            ch.exchangeDeclare(EXCHANGE, BuiltinExchangeType.TOPIC, true);
+            ch.exchangeDeclare(DLX, BuiltinExchangeType.FANOUT, true);
 
-            ch.queueDeclare(queue_qrcode_er, true, false, false, null);
-            ch.queueBind(queue_qrcode_er, dlx, "");
+            ch.queueDeclare(QUEUE_QRCODE_ER, true, false, false, null);
+            ch.queueBind(QUEUE_QRCODE_ER, DLX, "");
 
-            ch.queueDeclare(queue_qrcode, true, false, false, Map.of("x-dead-letter-exchange", dlx));
-            ch.queueBind(queue_qrcode, exchange, "patient.cree");
+            ch.queueDeclare(QUEUE_QRCODE, true, false, false, Map.of("x-dead-letter-exchange", DLX));
+            ch.queueBind(QUEUE_QRCODE, EXCHANGE, "patient.cree");
         }
     }
 
