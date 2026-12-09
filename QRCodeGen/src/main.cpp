@@ -9,62 +9,102 @@
 #include "ApiClient.hpp"
 #include "Config.hpp"
 #include "QrImage.hpp"
+#include "Ecouteur.hpp"
 
 namespace fs = std::filesystem;
 
-static int entier(const std::string& s) {
+static int entier(const std::string &s)
+{
     size_t lu = 0;
     int n = 0;
-    try {
+    try
+    {
         n = std::stoi(s, &lu);
-    } catch (const std::exception&) {
+    }
+    catch (const std::exception &)
+    {
         lu = 0;
     }
-    if (lu == 0 || lu != s.size() || n <= 0) throw std::runtime_error("--id attend un nombre entier positif");
+    if (lu == 0 || lu != s.size() || n <= 0)
+        throw std::runtime_error("--id attend un nombre entier positif");
     return n;
 }
+// vrai = generer code qr; faux = deja la
+static bool genererUn(const Config &config, int id, bool forcer)
+{
+    const std::string n = std::to_string(id);
+    const fs::path fichier = fs::path(config.dossier) / n / "qrcode" / (n + "-qrcode.jpg");
+    if (!forcer && fs::exists(fichier))
+        return false;
+    ecrireQr(config.lien + n, fichier);
+    return true;
+}
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     curl_global_init(CURL_GLOBAL_DEFAULT);
     int resultat = 0;
-    try {
+    try
+    {
         std::string chemin = "config.ini";
-        int seul = 0;  // 0 = tous les patients
+        int seul = 0; // 0 = tous les patients
         bool forcer = false;
-        for (int i = 1; i < argc; i++) {
+        bool ecoute = false;
+        for (int i = 1; i < argc; i++)
+        {
             const std::string arg = argv[i];
-            if (arg == "--force") forcer = true;
-            else if (arg == "--id" && i + 1 < argc) seul = entier(argv[++i]);
-            else if (arg == "--config" && i + 1 < argc) chemin = argv[++i];
-            else throw std::runtime_error("Usage : QRCodeGen [--id N] [--force] [--config fichier]");
+            if (arg == "--force")
+                forcer = true;
+            else if (arg == "--ecoute")
+                ecoute = true;
+            else if (arg == "--id" && i + 1 < argc)
+                seul = entier(argv[++i]);
+            else if (arg == "--config" && i + 1 < argc)
+                chemin = argv[++i];
+            else
+                throw std::runtime_error("Usage : QRCodeGen [--id N] [--force] [--ecoute] [--config fichier]");
         }
 
         const Config config = lireConfig(chemin);
         const ApiClient api(config);
 
         std::vector<int> ids;
-        if (seul == 0) ids = api.idsPatients();
-        else if (api.existe(seul)) ids = {seul};
-        else throw std::runtime_error("Patient " + std::to_string(seul) + " introuvable");
+        if (seul == 0)
+            ids = api.idsPatients();
+        else if (api.existe(seul))
+            ids = {seul};
+        else
+            throw std::runtime_error("Patient " + std::to_string(seul) + " introuvable");
 
         int crees = 0, dejaLa = 0;
-        for (const int id : ids) {
-            const std::string n = std::to_string(id);
-            const fs::path fichier = fs::path(config.dossier) / n / "qrcode" / (n + "-qrcode.jpg");
-            if (!forcer && fs::exists(fichier)) {
-                dejaLa++;
-                continue;
+        for (const int id : ids)
+        {
+            try
+            {
+                if (genererUn(config, id, forcer))
+                    crees++;
+                else
+                    dejaLa++;
             }
-            try {
-                ecrireQr(config.lien + n, fichier);
-                crees++;
-            } catch (const std::exception& e) {  // un patient en échec ne bloque pas les autres
-                std::cerr << "Patient " << n << " : " << e.what() << "\n";
+            catch (const std::exception &e)
+            { // un patient en échec ne bloque pas les autres
+                std::cerr << "Patient " << id << " : " << e.what() << "\n";
                 resultat = 1;
             }
         }
         std::cout << crees << " QR créé(s), " << dejaLa << " déjà là, " << ids.size() << " patient(s)\n";
-    } catch (const std::exception& e) {
+        if (ecoute)
+        {
+            ecouter(config, [&](int id)
+                    {
+                if (genererUn(config, id, false)) { 
+                    std::cout << "QR créé pour le patient " << id << std::endl;
+                }
+                else std::cout << "QR déjà là pour le patient " << id << std::endl; });
+        }
+    }
+    catch (const std::exception &e)
+    {
         std::cerr << "Erreur : " << e.what() << "\n";
         resultat = 1;
     }
