@@ -5,6 +5,25 @@
 
     var error = document.getElementById("error");
 
+    // --- Consultations du patient : un bloc par consultation, ses médicaments en liste ---
+    App.api("/api/consultations?idPatient=" + encodeURIComponent(record.getAttribute("data-id"))).then(function (data) {
+        var zone = document.getElementById("consultations");
+        var liste = data.consultations || [];
+        if (!data.success) { zone.textContent = data.message || "Erreur de chargement."; return; }
+        if (liste.length === 0) { zone.textContent = "Aucune consultation."; return; }
+        zone.innerHTML = liste.map(function (c) {
+            return '<article class="consultation">'
+                + "<h3>" + App.escape(c.date_heure_consultation) + " · " + App.escape(c.etablissement) + "</h3>"
+                + "<p>Dr " + App.escape(c.medecin) + "</p>"
+                + "<p>Pouls " + (c.pouls ?? "—") + " · Temp. " + (c.temperature ?? "—") + " °C · Tension " + (c.tension ?? "—") + " mmHg"
+                + " · Poids " + (c.poids ?? "—") + " kg · Taille " + (c.taille ?? "—") + " m</p>"
+                + "<ul>" + c.lignes.map(function (l) {
+                    return "<li>" + App.escape(l.medicament) + " × " + l.quantite + " : " + App.escape(l.posologie) + "</li>";
+                }).join("") + "</ul>"
+                + "</article>";
+        }).join("");
+    });
+
     Promise.all([
         App.api("/api/patients/detail?id=" + encodeURIComponent(record.getAttribute("data-id"))),
         App.loadReferences()
