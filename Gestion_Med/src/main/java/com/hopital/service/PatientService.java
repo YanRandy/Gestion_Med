@@ -72,7 +72,7 @@ public class PatientService {
         if (patient.getIdUser() != null) {
             userService.delete(patient.getIdUser());
         }
-        qrCodeService.supprimer(id); // en dernier : seulement si la base a accepté
+        qrCodeService.supprimer(id);
     }
 
     public List<Patient> findAll() {
