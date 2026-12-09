@@ -1,0 +1,7 @@
+# Copier ce fichier en rabbitmq.properties et renseigner le mot de passe
+# (rabbitmq.properties est ignoré par git : ne jamais le commiter)
+rabbitmq.host=localhost
+rabbitmq.port=5672
+rabbitmq.vhost=hopital
+rabbitmq.username=hopital
+rabbitmq.password=VOTRE_MOT_DE_PASSE

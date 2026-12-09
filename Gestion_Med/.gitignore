@@ -5,6 +5,7 @@ target/
 *.iml
 src/main/resources/db.properties
 src/main/resources/api.properties
+src/main/resources/rabbitmq.properties
 .github/modernize/
 modeles/*
 sql/donnees_test.sql
