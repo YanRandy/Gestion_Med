@@ -18,6 +18,11 @@ import randy.framework.model.RSession;
 @RController
 @RAuthenticated(roles = { "MEDECIN" })
 public class ConsultationController {
+    @RUrlMapping(value = "/consultations/nouvelle", method = "GET")
+    public String page() {
+        return "consultation";
+    }
+
     @RRestApi
     @RUrlMapping(value = "/api/consultations", method = "POST")
     public RApiResponse create(Integer idPatient, Integer idEtablissement,
