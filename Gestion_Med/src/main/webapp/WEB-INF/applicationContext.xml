@@ -13,12 +13,18 @@
     <!-- Identifiants lus depuis db.properties et rabbitmq.properties (non versionnés, voir les .example) -->
     <context:property-placeholder location="classpath:db.properties, classpath:rabbitmq.properties"/>
 
-    <!-- DataSource PostgreSQL -->
-    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+    <!-- DataSource PostgreSQL (la vraie connexion) -->
+    <bean id="dataSourceReel" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
         <property name="driverClassName" value="org.postgresql.Driver"/>
         <property name="url" value="${db.url}"/>
         <property name="username" value="${db.username}"/>
         <property name="password" value="${db.password}"/>
+    </bean>
+
+    <!-- Transactions du framework : pendant une route transactionnelle (tout sauf GET, voir @RTransactionnal),
+         redonne à chaque requête la connexion de la transaction ; sinon, fait comme dataSourceReel -->
+    <bean id="dataSource" class="randy.framework.util.RTransactionalDataSource" primary="true">
+        <constructor-arg ref="dataSourceReel"/>
     </bean>
 
     <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
