@@ -1,0 +1,5 @@
+# Copier en config.ini (ignoré par git) et mettre la même clé que dans api.properties
+api_url=http://localhost:8080/hopital
+api_key=VOTRE_CLE
+dossier=/usr/local/cdr/patient
+lien=http://localhost:77/patient?id=
