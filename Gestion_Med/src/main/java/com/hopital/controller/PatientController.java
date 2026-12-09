@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.hopital.entity.Patient;
 import com.hopital.entity.User;
+import com.hopital.service.EvenementService;
 import com.hopital.service.PatientService;
 import com.hopital.service.QrCodeService;
 
@@ -14,6 +15,7 @@ import randy.framework.annotation.RController;
 import randy.framework.annotation.RRestApi;
 import randy.framework.annotation.RUrlMapping;
 import randy.framework.model.RApiResponse;
+import randy.framework.util.RTransaction;
 import randy.framework.validation.RValidationException;
 
 @RController
@@ -25,16 +27,11 @@ public class PatientController {
         return "patients";
     }
 
-    /**
-     * Page de détail : la fiche est chargée par patient-detail.js
-     * (/api/patients/detail).
-     */
     @RUrlMapping(value = "/patients/detail", method = "GET")
     public String detailPage(Integer id) {
         return "patient-detail";
     }
 
-    /** Image du QR code (404 si QRCodeGen ne l'a pas encore créée). */
     @RUrlMapping(value = "/patients/qrcode", method = "GET")
     public Path qrcode(Integer id, ApplicationContext ctx) {
         if (id == null) {
@@ -64,7 +61,9 @@ public class PatientController {
     @RUrlMapping(value = "/api/patients", method = "POST")
     public RApiResponse create(Patient patient, ApplicationContext ctx) {
         try {
-            return RApiResponse.ok("patient", ctx.getBean(PatientService.class).create(patient));
+            Patient cree = ctx.getBean(PatientService.class).create(patient);
+            RTransaction.apresCommit(() -> ctx.getBean(EvenementService.class).publier("patient.cree", "{\"id\": " + cree.getId() + "}"));
+            return RApiResponse.ok("patient", cree);
         } catch (IllegalArgumentException e) {
             return RApiResponse.error(e.getMessage());
         }
