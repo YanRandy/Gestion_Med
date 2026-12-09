@@ -1,6 +1,12 @@
 package com.hopital.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
 
 import com.hopital.entity.Consultation;
 import com.hopital.entity.LigneOrdonnance;
@@ -10,7 +16,6 @@ import com.hopital.repository.ConsultationRepository;
 import com.hopital.repository.LigneOrdonnanceRepository;
 import com.hopital.repository.OrdonnanceRepository;
 import com.hopital.repository.ParametreRepository;
-import org.springframework.stereotype.Service;
 
 @Service
 public class ConsultationService {
@@ -57,6 +62,18 @@ public class ConsultationService {
             ligneOrdonnanceRepository.save(ligne);
         }
         return consultation;
+    }
+    // une consultation recoit une cle "lignes" avec ses medicaments
+    public List<Map<String, Object>> historique(int idPatient) {
+        Map<Object, List<Map<String, Object>>> lignesParConsultation = new HashMap<>();
+        for (Map<String, Object> ligne : consultationRepository.lignesParPatient(idPatient)) {
+            lignesParConsultation.computeIfAbsent(ligne.remove("id_consultation"), k -> new ArrayList<>()).add(ligne);
+        }
+        List<Map<String, Object>> consultations = consultationRepository.listeParPatient(idPatient);
+        for (Map<String, Object> c : consultations) {
+            c.put("lignes", lignesParConsultation.getOrDefault(c.get("id"), List.of()));
+        }
+        return consultations;
     }
 
     public int verifierLignes(Integer[] idMedicament, Integer[] qte, String[] posologie) {
