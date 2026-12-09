@@ -6,8 +6,10 @@ import com.hopital.repository.PatientRepository;
 import com.hopital.validation.PatientValidation;
 import com.hopital.validation.UserValidation;
 // import com.hopital.validation.CinUnique; // vérificateur RValidation, pas utilisé pour le moment
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import randy.framework.util.RTransaction;
 import randy.framework.validation.RValidationException;
 
 import java.util.List;
@@ -68,11 +70,16 @@ public class PatientService {
     public void delete(Integer id) {
         patientValidation.verifierSuppression(id);
         Patient patient = patientRepository.findById(id).orElseThrow();
-        patientRepository.deleteById(id);
+        try {
+            patientRepository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new RValidationException("id", "consultations",
+                    "Ce patient a des consultations : son dossier ne peut pas être supprimé.");
+        }
         if (patient.getIdUser() != null) {
             userService.delete(patient.getIdUser());
         }
-        qrCodeService.supprimer(id);
+        RTransaction.apresCommit(() -> qrCodeService.supprimer(id)); // le fichier, seulement si la base a validé
     }
 
     public List<Patient> findAll() {
