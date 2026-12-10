@@ -42,8 +42,12 @@ std::vector<int> ApiClient::idsPatients() const {
 }
 
 bool ApiClient::existe(int id) const {
+    return codeAcces(id).has_value();
+}
+
+std::optional<std::string> ApiClient::codeAcces(int id) const {
     const Reponse r = get("/api/qrcode/patient?id=" + std::to_string(id));
-    if (r.statut == 200) return true;
-    if (r.statut == 404) return false;
-    throw std::runtime_error("Patient " + std::to_string(id) + " : statut " + std::to_string(r.statut));
+    if (r.statut == 404) return std::nullopt;
+    if (r.statut != 200) throw std::runtime_error("Patient " + std::to_string(id) + " : statut " + std::to_string(r.statut));
+    return nlohmann::json::parse(r.corps).at("code").get<std::string>();
 }

@@ -30,13 +30,17 @@ static int entier(const std::string &s)
     return n;
 }
 // vrai = generer code qr; faux = deja la
-static bool genererUn(const Config &config, int id, bool forcer)
+// Le lien porte le code d'accès du patient, pas son id : un id se devine, un code non.
+static bool genererUn(const Config &config, const ApiClient &api, int id, bool forcer)
 {
     const std::string n = std::to_string(id);
     const fs::path fichier = fs::path(config.dossier) / n / "qrcode" / (n + "-qrcode.jpg");
     if (!forcer && fs::exists(fichier))
         return false;
-    ecrireQr(config.lien + n, fichier);
+    const auto code = api.codeAcces(id);
+    if (!code)
+        throw std::runtime_error("patient introuvable");
+    ecrireQr(config.lien + *code, fichier);
     return true;
 }
 
@@ -81,7 +85,7 @@ int main(int argc, char **argv)
         {
             try
             {
-                if (genererUn(config, id, forcer))
+                if (genererUn(config, api, id, forcer))
                     crees++;
                 else
                     dejaLa++;
@@ -97,7 +101,7 @@ int main(int argc, char **argv)
         {
             ecouter(config, [&](int id)
                     {
-                if (genererUn(config, id, false)) { 
+                if (genererUn(config, api, id, false)) { 
                     std::cout << "QR créé pour le patient " << id << std::endl;
                 }
                 else std::cout << "QR déjà là pour le patient " << id << std::endl; });
