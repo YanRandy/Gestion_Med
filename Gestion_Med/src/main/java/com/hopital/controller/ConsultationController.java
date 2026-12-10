@@ -34,13 +34,23 @@ public class ConsultationController {
         User medecin = session.get("user", User.class);
         try {
             Consultation c = ctx.getBean(ConsultationService.class)
-                .creer(idPatient, medecin.getId(), idEtablissement, param,
-                    idMedicament, qte, posologie);
+                    .creer(idPatient, medecin.getId(), idEtablissement, param,
+                            idMedicament, qte, posologie);
             return RApiResponse.ok("id", c.getId());
         } catch (IllegalArgumentException e) {
             return RApiResponse.error(422, e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            return RApiResponse.error(422, "Valeur refusée (paramètre hors limites, ou patient / établissement / médicament inconnu).");
+            return RApiResponse.error(422,
+                    "Valeur refusée (paramètre hors limites, ou patient / établissement / médicament inconnu).");
         }
+    }
+
+    @RRestApi
+    @RUrlMapping(value = "/api/consultations", method = "GET")
+    public RApiResponse list(Integer idPatient, ApplicationContext ctx) {
+        if (idPatient == null) {
+            return RApiResponse.error(422, "Paramètre manquant : idPatient.");
+        }
+        return RApiResponse.ok("consultations", ctx.getBean(ConsultationService.class).historique(idPatient));
     }
 }

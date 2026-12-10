@@ -14,6 +14,7 @@ import randy.framework.validation.RValidationException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class PatientService {
@@ -88,6 +89,22 @@ public class PatientService {
 
     public Optional<Patient> findById(int id) {
         return patientRepository.findById(id);
+    }
+
+    public Optional<UUID> findCodeAcces(int id) {
+        return patientRepository.findCodeAcces(id);
+    }
+
+    /** Code du lien QR : un texte qui n'est pas un UUID ne trouve personne (pas d'erreur SQL). */
+    public Optional<Patient> findByCodeAcces(String code) {
+        if (code == null) {
+            return Optional.empty();
+        }
+        try {
+            return patientRepository.findByCodeAcces(UUID.fromString(code.trim()));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     public Optional<Patient> findByUser(int idUser) {
