@@ -2,4 +2,5 @@
 api_url=http://localhost:8080/hopital
 api_key=VOTRE_CLE
 dossier=/usr/local/cdr/patient
-lien=http://localhost:77/patient?id=
+# Le serveur fiche-patient (Node.js), avec l'IP du PC sur le Wi-Fi (pas localhost : le téléphone ne le verrait pas)
+lien=http://192.168.1.20:3000/patient?code=
