@@ -36,9 +36,9 @@
                 <div class="surface surface-pad" id="record" data-id="<c:out value='${param.id}' />" aria-live="polite">
                     <p class="muted">Chargement de la fiche…</p>
                 </div>
-                <section class="surface surface-pad">
-                    <h2>Consultations</h2>
-                    <div id="consultations">Chargement…</div>
+                <section class="surface surface-pad consultations">
+                    <h2>Consultations <span class="badge" id="nb-consultations" hidden></span></h2>
+                    <div id="consultations"><p class="muted">Chargement…</p></div>
                 </section>
             </c:otherwise>
         </c:choose>

@@ -78,7 +78,7 @@
 <template id="modele-ligne">
     <div class="ligne">
         <select class="input" name="idMedicament" aria-label="Médicament" required></select>
-        <input class="input" name="qte" type="number" min="1" placeholder="Quantité" aria-label="Quantité" required>
+        <input class="input" name="qte" type="number" min="1" placeholder="Qté" aria-label="Quantité" required>
         <input class="input" name="posologie" placeholder="1 comprimé matin et soir" aria-label="Posologie" required>
         <button type="button" class="btn btn-secondary retirer" aria-label="Retirer la ligne">✕</button>
     </div>

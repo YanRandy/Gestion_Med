@@ -16,3 +16,162 @@
 .qrcode img { display: block; }
 
 .qrcode p { margin: 0; }
+
+/* --- Consultations : séparées de la fiche, une carte chacune --- */
+.consultations { margin-top: 1.5rem; }
+
+.consultations h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.consultation {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.consultation + .consultation { margin-top: 1rem; }
+
+.consultation-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.consultation-head h3 { font-size: 1.375rem; }
+
+.consultation-head p { margin: 0; }
+
+.badge-alerte {
+    color: var(--danger);
+    background: var(--danger-bg);
+    white-space: nowrap;
+}
+
+/* Médecin et lieu : deux colonnes, filets fins */
+.consultation-infos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0 2rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.consultation-infos div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.consultation-infos dt { color: var(--muted); }
+
+.consultation-infos dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+/* Mesures en tuiles : 5 sur une ligne en grand écran, 2 sur un téléphone */
+.mesures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.75rem;
+}
+
+.mesure {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem 0.9rem;
+}
+
+.mesure p { margin: 0; }
+
+.mesure-label {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.mesure-valeur {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.mesure-unite {
+    margin-left: 0.25rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.mesure-alerte {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.mesure-normal {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* Trop haut : rouge. Trop bas : bleu. Bordure épaisse à gauche pour le voir de loin. */
+.mesure.haut {
+    border-color: var(--danger);
+    border-left-width: 5px;
+    background: var(--danger-bg);
+}
+
+.mesure.haut .mesure-valeur,
+.mesure.haut .mesure-alerte { color: var(--danger); }
+
+.mesure.bas {
+    border-color: #1D5FBF;
+    border-left-width: 5px;
+    background: #E6EEFB;
+}
+
+.mesure.bas .mesure-valeur,
+.mesure.bas .mesure-alerte { color: #1D5FBF; }
+
+/* Ordonnance : une ligne par médicament, posologie en dessous */
+.consultation h4 {
+    font-family: var(--font-display);
+    color: var(--ink);
+    font-size: 1rem;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.ordonnance {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.ordonnance li {
+    padding: 0.55rem 0.9rem;
+    border-left: 3px solid var(--action);
+    background: var(--canvas);
+    border-radius: var(--radius);
+}
+
+.posologie {
+    display: block;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* Téléphone : cartes moins épaisses, pour garder 2 tuiles par ligne */
+@media (max-width: 700px) {
+    .consultation { padding: 1rem; }
+    .mesure-valeur { font-size: 1.4rem; }
+}

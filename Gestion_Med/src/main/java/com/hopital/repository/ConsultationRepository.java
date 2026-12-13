@@ -37,7 +37,9 @@ public class ConsultationRepository extends RGenericRepository<Consultation> {
                 SELECT c.id,
                        to_char(c.date_heure_consultation, 'YYYY-MM-DD HH24:MI') AS date_heure_consultation,
                        e.nom      AS etablissement,
-                       u.username AS medecin,
+                       -- « Nom Prénoms » ; sans nom, le début du username (jamais un email entier)
+                       COALESCE(NULLIF(concat_ws(' ', u.nom, u.prenoms), ''),
+                                split_part(u.username, '@', 1)) AS medecin,
                        p.pouls, p.temperature, p.tension, p.poids, p.taille
                 FROM consultation c
                 JOIN etablissement e  ON e.id = c.id_etablissement
