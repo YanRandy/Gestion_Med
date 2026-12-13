@@ -53,4 +53,17 @@ cd fiche-patient && npm install
 - Fiche : `http://IP_DU_PC:3000/patient?code=...` (le lien du QR)
 - Tomcat déjà déployé : `tomcat` (choisir l'installation), puis `tomcat start` / `tomcat stop`.
 
+## Tester sans Cloudflare
+
+Le tunnel est **optionnel** : il sert seulement à ouvrir la fiche depuis Internet.
+
+1. Lancer les étapes 1 à 4 (pas la 5).
+2. Prendre un code d'accès : `psql -U postgres -d hopital -c "SELECT nom, code_acces FROM patient;"`
+3. Ouvrir la fiche :
+   - sur le PC : `http://localhost:3000/patient?code=LE_CODE`
+   - au téléphone, sur le même Wi-Fi : `http://IP_DU_PC:3000/patient?code=LE_CODE` (IP : `hostname -I`)
+4. Pour que le QR marche en Wi-Fi : `lien=http://IP_DU_PC:3000/patient?code=` dans `QRCodeGen/config.ini`, puis `./build/QRCodeGen --force`.
+
+Pour Internet : installer `cloudflared`, puis l'étape 5. Pas de compte ni de domaine nécessaires.
+
 Détails : `modeles/GUIDE_*.md`.
