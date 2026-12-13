@@ -1,16 +1,27 @@
 {
   "name": "fiche-patient",
   "version": "1.0.0",
-  "description": "Fiche patient lue au téléphone après le scan du QR code (appelle Gestion_Med avec la clé d'API)",
+  "description": "Fiche patient lue au téléphone après le scan du QR code (page Vue + petit serveur qui garde la clé d'API)",
   "private": true,
+  "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite build && node --env-file-if-exists=.env server.js",
+    "tunnel": "bash tunnel.sh"
   },
   "engines": {
     "node": ">=22.9"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/familjen-grotesk": "^5.3.1",
+    "express": "^5.3.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^8.4.2"
   }
 }
